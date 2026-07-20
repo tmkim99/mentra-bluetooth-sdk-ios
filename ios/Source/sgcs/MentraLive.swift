@@ -2013,7 +2013,10 @@ class MentraLive: NSObject, SGCManager {
         // emit already discovered peripherals:
         for (_, peripheral) in discoveredPeripherals {
             Bridge.log("LIVE: (Already discovered) peripheral: \(peripheral.name ?? "Unknown")")
-            emitDiscoveredDevice(peripheral.name!)
+            // CBPeripheral.name is optional and is nil for many BLE devices. The
+            // original force-unwrap crashed here on a re-scan when a cached
+            // peripheral had no name. Skip nameless peripherals instead.
+            if let name = peripheral.name { emitDiscoveredDevice(name) }
         }
 
         // var dName = DeviceManager.shared.deviceName
